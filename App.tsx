@@ -1,44 +1,43 @@
-/*
-  # Fix Security Issues
+interface LogoProps {
+  className?: string;
+  size?: 'sm' | 'md' | 'lg';
+}
 
-  1. RLS Policy Improvements
-    - Replace overly permissive RLS policy on `contact_submissions` table
-    - Add validation to ensure data integrity:
-      - Email must be in valid format
-      - Required fields must not be empty
-      - Property type must be from allowed list
-    - Prevents spam and malicious submissions while keeping form public
+export default function Logo({ className = '', size = 'md' }: LogoProps) {
+  const sizes = {
+    sm: 'w-8 h-8',
+    md: 'w-10 h-10',
+    lg: 'w-16 h-16'
+  };
 
-  2. Auth Connection Strategy
-    - Configure Auth to use percentage-based connection pooling
-    - Improves scalability and performance
-*/
+  return (
+    <div className={`${sizes[size]} ${className}`}>
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#14b8a6" />
+            <stop offset="100%" stopColor="#0d9488" />
+          </linearGradient>
+        </defs>
 
--- Drop the existing overly permissive policy
-DROP POLICY IF EXISTS "Anyone can submit contact form" ON contact_submissions;
+        <rect x="20" y="20" width="60" height="60" rx="6" fill="url(#logoGradient)" />
 
--- Create a more restrictive policy with validation
-CREATE POLICY "Public can submit valid contact forms"
-  ON contact_submissions
-  FOR INSERT
-  TO anon, authenticated
-  WITH CHECK (
-    -- Ensure all required fields are present and not empty
-    name IS NOT NULL AND length(trim(name)) > 0 AND length(name) <= 200 AND
-    email IS NOT NULL AND length(trim(email)) > 0 AND length(email) <= 200 AND
-    -- Validate email format (basic regex pattern)
-    email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' AND
-    phone IS NOT NULL AND length(trim(phone)) > 0 AND length(phone) <= 50 AND
-    message IS NOT NULL AND length(trim(message)) > 0 AND length(message) <= 5000 AND
-    property_type IS NOT NULL AND 
-    property_type IN ('apartment', 'hotel', 'residential', 'commercial', 'other')
+        <path
+          d="M 35 35 L 35 65 M 35 65 L 48 65"
+          stroke="white"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        <path
+          d="M 55 45 L 62 38 L 69 45 M 55 55 L 62 48 L 69 55 M 55 65 L 62 58 L 69 65"
+          stroke="white"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
   );
-
--- Configure Auth to use percentage-based connection pooling
--- This improves scalability by automatically adjusting connections based on instance size
-ALTER ROLE authenticator SET pgrst.db_pool_acquisition_timeout = 10;
-
--- Update pgbouncer configuration to use percentage-based pooling
--- Note: This setting is typically managed in Supabase dashboard, but we're documenting it here
--- The auth server should use percentage-based allocation (e.g., 10% of max connections)
--- instead of a fixed number to scale with instance upgrades
+}

@@ -1,23 +1,13 @@
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Allow all crawlers
+User-agent: *
+Allow: /
 
-node_modules
-dist
-dist-ssr
-*.local
+# Disallow specific paths (if any)
+Disallow: /api/
+Disallow: /admin/
 
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-.env
+# Sitemap location
+Sitemap: https://lcrremodeling.com/sitemap.xml
+
+# Crawl delay (optional - helps prevent server overload)
+Crawl-delay: 1
